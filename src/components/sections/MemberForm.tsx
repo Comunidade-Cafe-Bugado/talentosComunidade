@@ -238,8 +238,9 @@ export function MemberForm() {
               />
               <label htmlFor="terms_accepted" className="cursor-pointer text-sm leading-6 text-ink-2">
                 Concordo com os <span className="font-medium text-ink">Termos de Uso</span> e{' '}
-                <span className="font-medium text-ink">Política de Privacidade</span> do Café Bugado. Meus dados
-                serão usados apenas para fins da comunidade.
+                <span className="font-medium text-ink">Política de Privacidade</span> do Café Bugado. Meu
+                perfil ficará público no site da comunidade, com o WhatsApp, se eu informar. Meu e-mail não será
+                exibido.
               </label>
             </div>
             {errors.terms_accepted && (
