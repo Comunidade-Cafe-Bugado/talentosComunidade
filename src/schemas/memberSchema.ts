@@ -55,9 +55,11 @@ export const memberSchema = z.object({
   current_role: z.string().max(100, 'Cargo muito longo').optional(),
   experience_level: z
     .enum(EXPERIENCE_LEVELS)
+    .or(z.literal(''))
     .optional(),
   availability: z
     .enum(AVAILABILITY_OPTIONS)
+    .or(z.literal(''))
     .optional(),
   terms_accepted: z
     .boolean()
