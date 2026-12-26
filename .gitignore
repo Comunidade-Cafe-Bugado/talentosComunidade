@@ -33,3 +33,9 @@ dist-ssr
 
 # OS
 Thumbs.db
+
+# O projeto usa pnpm
+package-lock.json
+yarn.lock
+bun.lock
+bun.lockb
