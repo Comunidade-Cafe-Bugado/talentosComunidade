@@ -1,143 +1,62 @@
-# Café Bugado – Plataforma de Talentos
+# Talentos Café Bugado
 
-Aplicação de cadastro de membros da comunidade Café Bugado. Uma landing page completa com formulário validado, modais de feedback e integração com Supabase.
+[![CI](https://github.com/Comunidade-Cafe-Bugado/talentosComunidade/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Comunidade-Cafe-Bugado/talentosComunidade/actions/workflows/ci.yml)
+[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](LICENSE)
 
-## Stack
+Página de cadastro dos membros da comunidade Café Bugado.
 
-- React 19 + Vite 6
-- TypeScript
-- Tailwind CSS v4
-- React Hook Form + Zod
-- Supabase JS
-- Lucide React
-- Sonner (toasts)
+**Acesse: [talentos.cafebugado.com.br](https://talentos.cafebugado.com.br)**
+
+![Página inicial do Talentos Café Bugado](docs/images/talentos.png)
 
 ## Funcionalidades
 
-- Cadastro de membros com validação completa (Zod + React Hook Form)
-- LinkedIn e GitHub obrigatórios
-- Campos únicos no banco: nome, e-mail, LinkedIn e GitHub
-- Modal de boas-vindas personalizado após cadastro
-- Modal de perfil duplicado com contato via WhatsApp
-- Validação em tempo real com mensagens de erro por campo
-- Contador de caracteres no campo "Sobre"
-- Máscara de telefone no campo WhatsApp
-- Responsivo para mobile, tablet e desktop
-- Scrollbar customizada na cor da marca
+- Cadastro com validação de cada campo
+- Aviso quando nome, e-mail, LinkedIn ou GitHub já estão cadastrados
+- Layout para celular, tablet e desktop
 
-## Instalação
+## Tecnologias
 
-### 1. Clone e instale as dependências
+React 19, TypeScript, Vite 8, Tailwind CSS 4, React Hook Form, Zod e Supabase.
+
+## Como rodar
+
+Você precisa do [Node.js](https://nodejs.org/) 22.12 ou superior, do [pnpm](https://pnpm.io/installation) e de um projeto no [Supabase](https://supabase.com/).
 
 ```bash
-git clone https://github.com/seu-usuario/cafe-bugado-talentos.git
-cd cafe-bugado-talentos
-npm install
-```
-
-### 2. Configure as variáveis de ambiente
-
-```bash
+git clone https://github.com/Comunidade-Cafe-Bugado/talentosComunidade.git
+cd talentosComunidade
+pnpm install
 cp .env.example .env
 ```
 
-Edite o `.env` com suas credenciais do Supabase:
+1. No Supabase, abra o **SQL Editor** e execute o arquivo [sql/schema.sql](sql/schema.sql).
+2. Preencha o `.env`:
 
-```env
-VITE_SUPABASE_URL=https://xxxxxxxxxxxxxxxxxxxx.supabase.co
-VITE_SUPABASE_ANON_KEY=sua_chave_anonima_aqui
-```
+   | Variável | Valor |
+   |---|---|
+   | `VITE_SUPABASE_URL` | Endereço do projeto no Supabase |
+   | `VITE_SUPABASE_ANON_KEY` | Chave pública (`anon`) do projeto |
 
-### 3. Configure o banco de dados no Supabase
+3. Rode `pnpm dev` e abra http://localhost:5173
 
-1. Acesse [app.supabase.com](https://app.supabase.com)
-2. Crie um novo projeto ou use um existente
-3. Vá em **SQL Editor**
-4. Execute o conteúdo de `sql/schema.sql`
-
-O schema irá:
-- Criar a tabela `community_members`
-- Configurar o trigger automático de `updated_at`
-- Habilitar RLS com policies de INSERT público e SELECT público/autenticado
-- Criar índices de performance
-- Adicionar constraints únicos para nome, e-mail, LinkedIn e GitHub
-
-### 4. Rode o projeto
-
-```bash
-npm run dev
-```
-
-Acesse: [http://localhost:5173](http://localhost:5173)
+Use um projeto de testes, nunca o banco de produção. Não coloque a chave `service_role` neste projeto: tudo que começa com `VITE_` fica visível no site.
 
 ## Scripts
 
-| Comando | Descrição |
+| Comando | O que faz |
 |---|---|
-| `npm run dev` | Servidor de desenvolvimento |
-| `npm run build` | Build de produção |
-| `npm run preview` | Preview do build |
-| `npm run lint` | Verificar linting |
+| `pnpm dev` | Inicia o servidor de desenvolvimento |
+| `pnpm build` | Verifica os tipos e gera a versão de produção em `dist/` |
+| `pnpm preview` | Abre localmente a versão gerada |
+| `pnpm lint` | Verifica o código com o ESLint |
 
-## Estrutura
+## Contribuição
 
-```
-src/
-├── components/
-│   ├── ui/           # Button, Input, Select, Textarea, FormField
-│   │                 # DuplicateModal, WelcomeModal
-│   ├── sections/     # Hero, Benefits, MemberForm
-│   └── layout/       # Footer
-├── pages/            # Home
-├── lib/              # Cliente Supabase
-├── hooks/            # useRegisterMember
-├── services/         # memberService (insert + tratamento de erros)
-├── schemas/          # memberSchema (Zod)
-├── types/            # member.ts
-├── constants/        # Áreas, níveis, estados BR
-└── utils/            # Máscara de WhatsApp
-sql/
-└── schema.sql        # Schema completo (tabela, trigger, índices, RLS)
-```
+Para participar, chame um dos [líderes do projeto](https://github.com/Comunidade-Cafe-Bugado/.github/blob/main/CONTRIBUTING.md#líderes). Depois, crie sua branch a partir da `develop` e abra o pull request para ela. O passo a passo está no [guia de contribuição](https://github.com/Comunidade-Cafe-Bugado/.github/blob/main/CONTRIBUTING.md).
 
-## Campos do formulário
+Para falhas de segurança, use o [relato privado](https://github.com/Comunidade-Cafe-Bugado/talentosComunidade/security/advisories/new).
 
-| Campo | Obrigatório | Observação |
-|---|---|---|
-| Nome completo | Sim | Único no banco |
-| E-mail | Sim | Único no banco |
-| Cidade | Sim | — |
-| Estado (UF) | Sim | — |
-| Área de interesse | Sim | Select com 11 opções |
-| Sobre você | Sim | Mín. 20 / máx. 600 caracteres |
-| LinkedIn | Sim | URL válida, único no banco |
-| GitHub | Sim | URL válida, único no banco |
-| Portfólio | Não | URL válida |
-| WhatsApp | Não | Formato BR com máscara |
-| Cargo atual | Não | — |
-| Nível de experiência | Não | Select |
-| Disponibilidade | Não | Select |
-| Aceitar termos | Sim | Obrigatório true |
+## Licença
 
-## Segurança
-
-- RLS habilitado no Supabase
-- INSERT público permitido apenas para `anon`
-- Leitura restrita a usuários autenticados
-- Validação dupla: client (Zod) + banco (constraints únicos)
-- Sem exposição de dados sensíveis no client
-
-## Contato da comunidade
-
-- Email: comunidade.cafebugado@gmail.com
-- WhatsApp: +55 11 96188-9886
-- Comunidade: [cafebugado.com.br/comunidade](https://cafebugado.com.br/comunidade)
-
-## Deploy
-
-Compatível com Vercel, Netlify ou qualquer CDN estático.
-
-```bash
-npm run build
-# dist/ pronto para deploy
-```
+Distribuído sob a licença [MIT](LICENSE). Feito pela [Comunidade Café Bugado](https://cafebugado.com.br).
