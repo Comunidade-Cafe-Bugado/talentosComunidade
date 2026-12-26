@@ -76,3 +76,12 @@ CREATE POLICY "allow_public_select"
   FOR SELECT
   TO anon
   USING (true);
+
+-- Permissões por coluna: as policies acima liberam as linhas, e este bloco
+-- limita as colunas. O e-mail não pode ser lido com a chave pública.
+-- Ao criar uma coluna que o site precise ler, inclua-a nesta lista.
+REVOKE SELECT ON public.community_members FROM anon, authenticated;
+GRANT SELECT (
+  id, full_name, city, uf, interest_area, about, linkedin_url, github_url,
+  portfolio_url, whatsapp, job_title, experience_level, availability, created_at
+) ON public.community_members TO anon, authenticated;
