@@ -2,6 +2,8 @@
 
 Registro da migração feita em **28/09/2026**. O banco saiu de uma conta do Supabase para outra, e o front-end saiu da Vercel para o Netlify, no subdomínio `talentos.cafebugado.com.br`.
 
+> **Atualização de 26/12/2026:** a leitura pública do banco foi limitada por coluna e o e-mail dos membros não é mais exposto. Veja a seção [1.6](#16-proteção-do-e-mail-depois-da-migração).
+
 ---
 
 ## Antes e depois
@@ -62,6 +64,23 @@ Cuidados tomados:
 - Testamos localmente com `npm run dev`. O cadastro de teste apareceu no banco novo.
 - A chave `service_role` / secret **nunca** é usada no front-end.
 
+### 1.6 Proteção do e-mail (depois da migração)
+Em **26/12/2026**, o [PR #3](https://github.com/Comunidade-Cafe-Bugado/talentosComunidade/pull/3) limitou quais colunas podem ser lidas. A regra já está no banco de produção e no `sql/schema.sql`.
+
+- As 3 policies da seção 1.2 **continuam iguais**: elas definem quais **linhas** podem ser lidas.
+- As permissões de `SELECT` passaram a ser **por coluna**, para `anon` e `authenticated`:
+
+| Leitura | Colunas |
+|---|---|
+| Liberada | `id`, `full_name`, `city`, `uf`, `interest_area`, `about`, `linkedin_url`, `github_url`, `portfolio_url`, `whatsapp`, `job_title`, `experience_level`, `availability`, `created_at` |
+| Bloqueada | `email`, `terms_accepted`, `updated_at` |
+
+- O texto de aceite do formulário avisa que o perfil fica público no site, com o WhatsApp, se for informado, e que o e-mail não é exibido.
+
+Cuidados:
+- `select('*')` com a chave pública **dá erro de permissão**. As consultas devem listar as colunas liberadas.
+- Uma coluna nova que o site precise ler tem que ser incluída no `GRANT SELECT` do `sql/schema.sql`.
+
 ---
 
 ## 2. Migração do front-end (Vercel → Netlify)
@@ -120,7 +139,7 @@ O domínio `cafebugado.com.br` usa os **nameservers da Vercel**, então o regist
 | `4170d8a` | `fix: corrige formato do favicon para exibição na aba` |
 
 Detalhes:
-- **`sql/schema.sql`** agora é o **único** script do banco. Ele reflete exatamente o estado de produção, incluindo a policy `allow_public_select`. As migrations `001` e `002` foram apagadas e continuam no histórico do Git. O `README.md` foi atualizado.
+- **`sql/schema.sql`** agora é o **único** script do banco. Ele reflete o estado de produção, incluindo a policy `allow_public_select` e, desde 26/12/2026, as permissões por coluna da seção 1.6. As migrations `001` e `002` foram apagadas e continuam no histórico do Git. O `README.md` foi atualizado.
 - **Imagens locais:** o projeto não depende mais de `https://cafebugado.com.br/logo.png`.
   - Aba do navegador: `public/favicon.ico`
   - Seção Hero: `src/assets/logo.png`
